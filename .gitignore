@@ -1,0 +1,16 @@
+# Dependencies & Build
+node_modules/
+dist/
+dist-ssr/
+*.local
+tsconfig.tsbuildinfo
+
+# Env & Secrets
+.env
+.env.*
+.vercel/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
