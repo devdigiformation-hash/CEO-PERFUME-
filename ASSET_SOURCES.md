@@ -13,10 +13,11 @@ Two distinct fragrances share the "CEO" name in global markets:
 
 None of Bella Vita Luxury's product names, notes, bottle designs, or prices are used anywhere in this codebase.
 
-### Official Primary Sources Inspected
-- **Primary Product Offer Page:** `https://aljayyidgalleria.com/pages/ceo-deal` (HTTP 200, accessed `2026-12-03`)
-- **Secondary Campaign Page:** `https://aljayyidgalleria.com/pages/ceobestdeal-v2` (HTTP 200, accessed `2026-12-03`)
-- **Brand Home:** `https://aljayyidgalleria.com/` (HTTP 200, accessed `2026-12-03`)
+- **Official Primary Sources Inspected:**
+  - `https://aljayyidgalleria.com/products/c-e-o-ofm` (HTTP 200, inspected via browser & reference media)
+  - `https://aljayyidgalleria.com/pages/ceo-deal` (HTTP 200, accessed `2026-12-03`)
+  - `https://aljayyidgalleria.com/pages/ceobestdeal-v2` (HTTP 200, accessed `2026-12-03`)
+  - `https://aljayyidgalleria.com/` (HTTP 200, accessed `2026-12-03`)
 
 ---
 
@@ -25,12 +26,10 @@ None of Bella Vita Luxury's product names, notes, bottle designs, or prices are 
 - **Exact Product Name:** `CEO — Office Perfume for Men` (bottle label reads `C.E.O`; box reads `EXTRAIT DE PARFUM`, motto `"SCENTED PROMISES, EXCEEDING REALITIES"`).
 - **Origin & Retail Presence:** Formulated, bottled, and sold by **Al Jayyid Galleria** (Founder: M. Afnan / Afnan Siddiqui), Karachi, Pakistan (Tariq Road PECHS & Millennium Mall Gulshan-e-Iqbal outlets; WhatsApp `0336-8485804`).
 - **Bottle Geometry & Materials (visually verified from official photography & customer gallery):**
-  - Cylindrical crystal-clear heavy glass flacon with thick solid glass base (~22% of glass body height) and a **radial fluted sunburst punt** molded into the base floor.
-  - Warm champagne-gold / amber fragrance liquid inside with subtle curved transparent dip tube.
-  - Matte charcoal-black wrap-around shoulder band label (`#15161A`):
-    - **50ML label edition:** Metallic gold serif `C.E.O` over white sans-serif `INSPIRED BY / OFFICE FOR MEN`.
-    - **100ML label edition:** Metallic gold serif `C.E.O` over white sans-serif `SIGNATURE BY / AFNAN` with a two-tier stepped black shoulder collar.
-    - Lower front glass monogram print: `AJ™ / AL JAYYID GALLERIA.`
+  - Distinct verified cylindrical crystal glass silhouettes for each real size edition:
+    - **100ML Edition (`ceo-bottle-100ml.glb`):** Wide glossy black stepped shoulder plinth (~92% body width), stout cylindrical glossy black cap (~67% width) with horizontal seam groove (~32% height), smooth clear curved crystal base (~14% body height), pale champagne-gold liquid with curved visible dip tube, matte black band (`#0B0C0F`) with metallic gold serif `C.E.O` and white `SIGNATURE BY / AFNAN`.
+    - **50ML Edition (`ceo-bottle-50ml.glb`):** Exposed rounded glass shoulder, sleek straight black cap (~52% width) over black collar/actuator, tall heavy clear crystal base (~22% body height) with **36 radial sunburst flutes**, golden-amber translucent liquid with visible dip tube, matte black band with metallic gold serif `C.E.O` and white `INSPIRED BY / OFFICE FOR MEN`.
+    - Lower front glass monogram print on both editions: `AJ™ / AL JAYYID GALLERIA.`
   - **Cap & Atomizer Construction:** Glossy obsidian-black cylindrical **removable push-on cap** (`Cap`) covering a stepped black collar (`Neck`) and black spray nozzle head (`Atomizer`). **Magnetic cap is NOT claimed on official pages** and is explicitly omitted from product claims; modeled as a physical push-on cap.
 - **Verified Note Pyramid:**
   - **Top Notes:** Bergamot, Lemon, Lavender
@@ -51,7 +50,8 @@ All scraped manufacturer images from `aljayyidgalleria.com` were used **strictly
 
 | Asset Path | Format & Resolution | Origin & Provenance | Purpose |
 |---|---|---|---|
-| `public/models/ceo-bottle.glb` | Binary glTF 2.0 (`.glb`) | Original multi-mesh 3D CAD/procedural model built in Python (`trimesh`) from verified bottle proportions; separate named meshes: `BottleGlass`, `Liquid`, `Atomizer`, `Cap`, `Label`, `Neck`, `InnerSeal` | Live interactive Three.js 3D hero & scroll scene |
+| `public/models/ceo-bottle-100ml.glb` & `ceo-bottle-50ml.glb` (+ `ceo-bottle.glb`) | Binary glTF 2.0 (`.glb`) | Original dual-edition multi-mesh 3D CAD/procedural models matching verified 100ML & 50ML proportions (`BottleGlass`, `Liquid`, `Atomizer`, `Cap`, `Label`, `Neck`, `InnerSeal`, `LabelPrint`) | Live interactive Three.js 3D hero & edition switching |
+| `public/assets/videos/ceo-{hero,craft,editions}-1080p.{mp4,webm}` & `*-mobile.mp4` | 1080p & 720p H.264 MP4 + VP9 WebM | Original studio sequences rendered from the repaired dual-edition models (`hero` orbit, `craft` cap-lift + nozzle mist, `editions` 50ML/100ML comparison) | Viewport-triggered natural-speed product reels |
 | `public/assets/textures/label-50ml-4k.webp` / `.png` | 4096×1024 WebP + PNG | Original 4K typographic & gold-foil decal + roughness/metalness/normal maps matching verified 50ML `C.E.O / INSPIRED BY OFFICE FOR MEN` band | PBR bottle label texture (50ML) |
 | `public/assets/textures/label-100ml-4k.webp` / `.png` | 4096×1024 WebP + PNG | Original 4K typographic & gold-foil decal + roughness/metalness/normal maps matching verified 100ML `C.E.O / SIGNATURE BY AFNAN` band | PBR bottle label texture (100ML) |
 | `public/assets/textures/glass-monogram-4k.png` | 2048×1024 Alpha PNG | Original high-resolution `AJ™ / AL JAYYID GALLERIA.` glass print decal | Lower glass silkscreen emblem |
@@ -70,5 +70,5 @@ All scraped manufacturer images from `aljayyidgalleria.com` were used **strictly
 ## 4. Typography & Libraries
 
 - **Fonts (Google Fonts, SIL Open Font License):** `Cormorant Garamond` (editorial serif headings & numerals) and `Manrope` (clean UI & commerce controls).
-- **3D & Scroll Stack:** `three` (MIT), `lenis` (MIT), `react` & `react-dom` (MIT), `lucide-react` (ISC), `tailwindcss` (MIT).
+- **3D & Playback Stack:** `three` (MIT), native browser `IntersectionObserver` playback controller (unrestricted native scroll), `react` & `react-dom` (MIT), `lucide-react` (ISC), `tailwindcss` (MIT).
 - **Environment Lighting:** Synthesized in-memory via Three.js `PMREMGenerator` studio softbox rig (no external unverified HDRI binary dependencies).

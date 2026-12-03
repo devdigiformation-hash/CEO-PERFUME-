@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import Lenis from 'lenis';
+import { useCallback, useEffect, useState } from 'react';
 import { BottleCanvas } from './components/BottleCanvas';
 import { CartDrawer } from './components/CartDrawer';
 import { Navbar } from './components/Navbar';
@@ -13,6 +12,7 @@ export function App() {
   const [effectiveCapOpen, setEffectiveCapOpen] = useState(false);
   const [sprayNonce, setSprayNonce] = useState(0);
   const [activeSection, setActiveSection] = useState(0);
+  const [craftInView, setCraftInView] = useState(false);
   const [scrollProgressUi, setScrollProgressUi] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
@@ -20,8 +20,6 @@ export function App() {
       : false
   );
 
-  const scrollProgressRef = useRef(0);
-  const lenisRef = useRef<Lenis | null>(null);
   const cart = useCartStore();
 
   useEffect(() => {
@@ -31,91 +29,73 @@ export function App() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Anchor-driven normalized scroll progress [0..3] across the 4 story sections
-  const computeScrollProgress = useCallback(() => {
+  // Unrestricted native browser scroll tracking + IntersectionObserver section/sequence states
+  useEffect(() => {
     const sections = Array.from(
       document.querySelectorAll<HTMLElement>('section[data-section]')
     );
-    if (sections.length === 0) return 0;
+    if (sections.length === 0) return;
 
-    const scrollY = window.scrollY;
-    const viewportMid = scrollY + window.innerHeight * 0.45;
-    // Anchor each section at its first-screen focal band so tall mobile sections hit exact integer keyframes at top-of-section
-    const centers = sections.map(
-      (el) => el.offsetTop + Math.min(el.offsetHeight, window.innerHeight) * 0.45
-    );
+    const resolveActiveFromScroll = () => {
+      const viewportMid = window.scrollY + window.innerHeight * 0.44;
+      let bestIdx = 0;
+      let bestDist = Infinity;
 
-    if (viewportMid <= centers[0]) return 0;
-    const last = centers.length - 1;
-    if (viewportMid >= centers[last]) return last;
-
-    for (let i = 0; i < last; i++) {
-      if (viewportMid >= centers[i] && viewportMid <= centers[i + 1]) {
-        const span = Math.max(1, centers[i + 1] - centers[i]);
-        return i + (viewportMid - centers[i]) / span;
-      }
-    }
-    return 0;
-  }, []);
-
-  useEffect(() => {
-    const updateScroll = () => {
-      const p = computeScrollProgress();
-      scrollProgressRef.current = p;
-      const nearest = Math.max(0, Math.min(3, Math.round(p)));
-      setActiveSection((prev) => {
-        if (prev !== nearest) {
-          // Return cap choreography to automatic scroll-driven scrubbing when entering a new section
-          setCapManualOpen(null);
+      sections.forEach((sec, idx) => {
+        const focalCenter = sec.offsetTop + Math.min(sec.offsetHeight, window.innerHeight) * 0.45;
+        const dist = Math.abs(viewportMid - focalCenter);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
         }
-        return prev === nearest ? prev : nearest;
       });
-      setScrollProgressUi(p);
+
+      setActiveSection((prev) => (prev === bestIdx ? prev : bestIdx));
+
+      const craftEl = document.getElementById('craft');
+      if (craftEl) {
+        const rect = craftEl.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        const inCraftBand =
+          bestIdx === 2 || (rect.top < vh * 0.62 && rect.bottom > vh * 0.28);
+        setCraftInView((prev) => (prev === inCraftBand ? prev : inCraftBand));
+      } else {
+        setCraftInView(bestIdx === 2);
+      }
+
+      const docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      setScrollProgressUi((window.scrollY / docMax) * 3);
     };
 
-    updateScroll();
+    const sectionObserver = new IntersectionObserver(
+      () => {
+        resolveActiveFromScroll();
+      },
+      { threshold: [0.05, 0.2, 0.45, 0.7] }
+    );
+    sections.forEach((sec) => sectionObserver.observe(sec));
 
-    if (reducedMotion) {
-      window.addEventListener('scroll', updateScroll, { passive: true });
-      return () => window.removeEventListener('scroll', updateScroll);
-    }
-
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-    lenisRef.current = lenis;
-
-    lenis.on('scroll', updateScroll);
-    window.addEventListener('scroll', updateScroll, { passive: true });
-    window.addEventListener('resize', updateScroll);
-
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
+    resolveActiveFromScroll();
+    window.addEventListener('scroll', resolveActiveFromScroll, { passive: true });
+    window.addEventListener('resize', resolveActiveFromScroll);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', updateScroll);
-      window.removeEventListener('resize', updateScroll);
-      lenis.destroy();
-      lenisRef.current = null;
+      sectionObserver.disconnect();
+      window.removeEventListener('scroll', resolveActiveFromScroll);
+      window.removeEventListener('resize', resolveActiveFromScroll);
     };
-  }, [computeScrollProgress, reducedMotion]);
+  }, []);
+
+  // Release any temporary manual Explore Cap override cleanly when switching story sections
+  useEffect(() => {
+    setCapManualOpen(null);
+  }, [activeSection]);
 
   const handleNavigate = useCallback(
     (sectionId: string) => {
       const target = document.getElementById(sectionId);
       if (!target) return;
-      if (lenisRef.current && !reducedMotion) {
-        lenisRef.current.scrollTo(target, { offset: 0 });
-      } else {
-        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
-      }
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
     },
     [reducedMotion]
   );
@@ -148,7 +128,8 @@ export function App() {
 
       {/* Shared Fixed Full-Screen 3D Canvas */}
       <BottleCanvas
-        scrollProgressRef={scrollProgressRef}
+        activeSection={activeSection}
+        craftInView={craftInView}
         selectedVariant={selectedVariant}
         capManualOpen={capManualOpen}
         sprayNonce={sprayNonce}
@@ -176,12 +157,13 @@ export function App() {
         onAddToCart={cart.addItem}
         onNavigate={handleNavigate}
         scrollProgress={scrollProgressUi}
+        reducedMotion={reducedMotion}
       />
 
-      {/* Demo Cart Drawer */}
+      {/* Persistent Slide-Over Demo Bag Drawer */}
       <CartDrawer
-        isOpen={cart.isOpen}
         items={cart.items}
+        isOpen={cart.isOpen}
         subtotalPkr={cart.subtotalPkr}
         shippingPkr={cart.shippingPkr}
         totalPkr={cart.totalPkr}

@@ -32,10 +32,10 @@ const TABLET_POSES: BottlePose[] = [
 const MOBILE_POSES: BottlePose[] = [
   // Mobile Hero: sits strictly inside h-[320px] spacer below CTAs and above edition selector
   { x: 0.0, y: -0.78, z: -0.35, rotX: 0.03, rotY: -0.06, rotZ: 0.0, scale: 0.48 },
-  // Mobile Sections 2-4: compact bottle strictly inside top h-[310px] stage above section heading
-  { x: 0.0, y: 0.88, z: -0.45, rotX: 0.05, rotY: 0.14, rotZ: -0.03, scale: 0.44 },
-  { x: 0.0, y: 0.80, z: -0.35, rotX: 0.08, rotY: -0.12, rotZ: 0.02, scale: 0.44 },
-  { x: 0.0, y: 0.86, z: -0.45, rotX: 0.12, rotY: -0.16, rotZ: -0.14, scale: 0.44 },
+  // Mobile Sections 2-4: compact bottle strictly inside top h-[310..325px] stage below Navbar and above section heading
+  { x: 0.0, y: 0.74, z: -0.45, rotX: 0.05, rotY: 0.14, rotZ: -0.03, scale: 0.41 },
+  { x: 0.0, y: 0.60, z: -0.35, rotX: 0.08, rotY: -0.12, rotZ: 0.02, scale: 0.39 },
+  { x: 0.0, y: 0.76, z: -0.45, rotX: 0.12, rotY: -0.16, rotZ: -0.14, scale: 0.42 },
 ];
 
 export function getBreakpointMode(width: number): BreakpointMode {

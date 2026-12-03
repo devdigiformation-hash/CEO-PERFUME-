@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import {
   BRAND_INFO,
+  CINEMATIC_SEQUENCES,
   CRAFT_SPECS,
   GALLERY_RENDERS,
   GalleryRenderItem,
@@ -23,6 +24,7 @@ import {
   VariantId,
   formatPkr,
 } from '../data/productData';
+import { AutoPlayCinematicVideo } from './AutoPlayCinematicVideo';
 import { CurvedFragranceRibbon, SweepingSatinWave } from './MarqueeRibbon';
 
 interface StorySectionsProps {
@@ -34,6 +36,7 @@ interface StorySectionsProps {
   onAddToCart: (variant: VariantId, qty: number) => void;
   onNavigate: (sectionId: string) => void;
   scrollProgress: number;
+  reducedMotion: boolean;
 }
 
 export function StorySections({
@@ -45,6 +48,7 @@ export function StorySections({
   onAddToCart,
   onNavigate,
   scrollProgress,
+  reducedMotion,
 }: StorySectionsProps) {
   const [qty, setQty] = useState(1);
   const [lightboxItem, setLightboxItem] = useState<GalleryRenderItem | null>(null);
@@ -136,7 +140,7 @@ export function StorySections({
                       type="button"
                       onClick={() => onSelectVariant(vid)}
                       aria-pressed={active}
-                      className={`rounded-2xl border px-3.5 py-3 text-left transition ${
+                      className={`rounded-2xl border px-3.5 py-3 text-left ${
                         active
                           ? 'border-[#C7AA78] bg-[#C7AA78]/15 text-[#F5F1E9]'
                           : 'border-white/10 bg-[#090B0F]/70 text-[#F5F1E9]/65 hover:border-white/25 hover:text-[#F5F1E9]'
@@ -218,7 +222,7 @@ export function StorySections({
         className="relative flex min-h-screen flex-col justify-center overflow-hidden py-16 sm:py-24"
       >
         {/* Mobile Bottle Stage Clearance placed BEFORE ribbon & copy so bottle sits in clean top frame */}
-        <div className="h-[290px] md:hidden" aria-hidden="true" />
+        <div className="h-[325px] md:hidden" aria-hidden="true" />
 
         <div className="mb-4 sm:mb-8">
           <CurvedFragranceRibbon />
@@ -300,7 +304,7 @@ export function StorySections({
       <section
         id="craft"
         data-section="2"
-        className="relative flex min-h-screen flex-col justify-center overflow-hidden py-20 sm:py-28"
+        className="relative flex min-h-screen flex-col justify-center overflow-hidden pt-24 pb-16 lg:pt-24 lg:pb-12"
       >
         <SweepingSatinWave progress={scrollProgress} />
 
@@ -336,7 +340,7 @@ export function StorySections({
                 Every Detail <span className="italic text-[#C7AA78]">Matters.</span>
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#F5F1E9]/78 sm:text-base">
-                As you enter this frame, the cylindrical push-on obsidian cap lifts vertically along the neck axis to reveal the stepped black collar and precision spray actuator — scrubbing deterministically in both scroll directions.
+                Entering this frame launches the natural-speed vertical cap lift along the neck axis to reveal the stepped obsidian collar and fine-mist spray actuator, holding the open final frame while in view.
               </p>
 
               {/* Interactive Cap & Spray Trigger Bar */}
@@ -361,23 +365,32 @@ export function StorySections({
               </div>
 
               {/* Craft Specs Grid */}
-              <div className="mt-7 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {CRAFT_SPECS.map((spec) => (
                   <div
                     key={spec.label}
-                    className="rounded-2xl border border-white/10 bg-[#0E1118]/82 p-4 backdrop-blur-md"
+                    className="rounded-2xl border border-white/10 bg-[#0E1118]/82 p-3.5 backdrop-blur-md"
                   >
                     <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C7AA78]">
                       {spec.label}
                     </p>
-                    <h3 className="mt-1 font-editorial text-xl font-semibold text-[#F5F1E9]">
+                    <h3 className="mt-0.5 font-editorial text-lg font-semibold text-[#F5F1E9]">
                       {spec.value}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#F5F1E9]/68">
+                    <p className="mt-1 text-xs leading-relaxed text-[#F5F1E9]/68">
                       {spec.detail}
                     </p>
                   </div>
                 ))}
+              </div>
+
+              {/* Viewport-Triggered Craft Macro Film */}
+              <div data-no-drag="true" className="mt-4">
+                <AutoPlayCinematicVideo
+                  sequence={CINEMATIC_SEQUENCES.craft}
+                  reducedMotion={reducedMotion}
+                  aspectClassName="aspect-video max-h-[240px]"
+                />
               </div>
             </div>
           </div>
@@ -436,7 +449,7 @@ export function StorySections({
                         type="button"
                         onClick={() => onSelectVariant(vid)}
                         aria-pressed={active}
-                        className={`flex flex-col justify-between rounded-2xl border p-4 text-left transition ${
+                        className={`flex flex-col justify-between rounded-2xl border p-4 text-left ${
                           active
                             ? 'border-[#C7AA78] bg-[#C7AA78]/12'
                             : 'border-white/10 bg-[#090B0F]/75 hover:border-white/25'
@@ -528,6 +541,26 @@ export function StorySections({
                 <p className="mt-3 text-[11px] leading-relaxed text-[#F5F1E9]/50">
                   {BRAND_INFO.isDemoNotice}
                 </p>
+              </div>
+
+              {/* Rebuilt Natural-Speed Product Reels */}
+              <div data-no-drag="true" className="mt-7">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.24em] text-[#C7AA78]">
+                    Cinematic Studio Reels · Auto-Play in View
+                  </h3>
+                  <span className="text-[11px] text-[#F5F1E9]/50">1× natural playback</span>
+                </div>
+                <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <AutoPlayCinematicVideo
+                    sequence={CINEMATIC_SEQUENCES.hero}
+                    reducedMotion={reducedMotion}
+                  />
+                  <AutoPlayCinematicVideo
+                    sequence={CINEMATIC_SEQUENCES.editions}
+                    reducedMotion={reducedMotion}
+                  />
+                </div>
               </div>
 
               {/* 4K Studio Renders Product Gallery */}

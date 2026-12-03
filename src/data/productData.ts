@@ -15,7 +15,19 @@ export interface PerfumeVariant {
   labelEditionTitle: string;
   labelTextureUrl: string;
   labelMrTextureUrl: string;
+  modelUrl: string;
   bottleScale: number;
+}
+
+export interface CinematicSequenceItem {
+  id: 'hero' | 'craft' | 'editions';
+  title: string;
+  subtitle: string;
+  desktopMp4: string;
+  mobileMp4: string;
+  desktopWebm: string;
+  posterWebp: string;
+  durationSec: number;
 }
 
 export interface ScentTier {
@@ -80,7 +92,8 @@ export const PERFUME_VARIANTS: Record<VariantId, PerfumeVariant> = {
     labelEditionTitle: 'C.E.O — Inspired by Office for Men',
     labelTextureUrl: '/assets/textures/label-50ml-4k.webp',
     labelMrTextureUrl: '/assets/textures/label-50ml-mr.png',
-    bottleScale: 0.94,
+    modelUrl: '/models/ceo-bottle-50ml.glb',
+    bottleScale: 0.96,
   },
   '100ml': {
     id: '100ml',
@@ -97,6 +110,7 @@ export const PERFUME_VARIANTS: Record<VariantId, PerfumeVariant> = {
     labelEditionTitle: 'C.E.O — Signature by Afnan',
     labelTextureUrl: '/assets/textures/label-100ml-4k.webp',
     labelMrTextureUrl: '/assets/textures/label-100ml-mr.png',
+    modelUrl: '/models/ceo-bottle-100ml.glb',
     bottleScale: 1.0,
   },
 };
@@ -141,17 +155,18 @@ export const CRAFT_SPECS = [
   {
     label: 'Flacon Architecture',
     value: 'Heavy-Base Crystal Glass',
-    detail: 'Thick solid clear plinth featuring a 36-flute radial sunburst punt that refracts amber liquid light.',
+    detail:
+      'Solid crystal floor featuring a 36-flute radial sunburst punt on 50ML and smooth contoured plinth with wide shoulder collar on 100ML.',
   },
   {
     label: 'Cap & Collar',
     value: 'Precision Push-On Obsidian Cap',
-    detail: 'Glossy cylindrical push-on cap seating flush over a two-tier black collar and fine-mist atomizer nozzle.',
+    detail: 'Glossy cylindrical push-on cap seating flush over a tiered black collar and fine-mist atomizer nozzle.',
   },
   {
     label: 'Shoulder Band',
     value: 'Matte Charcoal & Gold Foil',
-    detail: 'Velvety matte wrap band hot-stamped with metallic serif C.E.O lettering and lower glass AJ monogram.',
+    detail: 'Velvety charcoal-black wrap band hot-stamped with metallic serif C.E.O lettering and lower glass AJ monogram.',
   },
   {
     label: 'Concentration & Care',
@@ -159,6 +174,39 @@ export const CRAFT_SPECS = [
     detail: 'High-oil concentration calibrated for warm climates; 2–3 sprays deliver full 8–10 hour workday longevity.',
   },
 ];
+
+export const CINEMATIC_SEQUENCES: Record<CinematicSequenceItem['id'], CinematicSequenceItem> = {
+  hero: {
+    id: 'hero',
+    title: 'Signature Orbit · 100ML',
+    subtitle: 'Studio lighting sweep across optical glass, visible dip tube & matte gold-foil C.E.O label.',
+    desktopMp4: '/assets/videos/ceo-hero-1080p.mp4',
+    mobileMp4: '/assets/videos/ceo-hero-mobile.mp4',
+    desktopWebm: '/assets/videos/ceo-hero-1080p.webm',
+    posterWebp: '/assets/renders/ceo-hero-front-4k.webp',
+    durationSec: 2.7,
+  },
+  craft: {
+    id: 'craft',
+    title: 'Cap Lift & Atomizer Mist',
+    subtitle: 'Natural-speed macro reveal of the tiered black collar, precision nozzle & fine Extrait spray.',
+    desktopMp4: '/assets/videos/ceo-craft-1080p.mp4',
+    mobileMp4: '/assets/videos/ceo-craft-mobile.mp4',
+    desktopWebm: '/assets/videos/ceo-craft-1080p.webm',
+    posterWebp: '/assets/renders/ceo-atomizer-macro-4k.webp',
+    durationSec: 2.7,
+  },
+  editions: {
+    id: 'editions',
+    title: '50ML & 100ML Real Silhouettes',
+    subtitle: 'Side-by-side comparison showing 50ML radial crystal base & 100ML full-width shoulder plinth.',
+    desktopMp4: '/assets/videos/ceo-editions-1080p.mp4',
+    mobileMp4: '/assets/videos/ceo-editions-mobile.mp4',
+    desktopWebm: '/assets/videos/ceo-editions-1080p.webm',
+    posterWebp: '/assets/renders/ceo-duo-sizes-4k.webp',
+    durationSec: 2.7,
+  },
+};
 
 export const GALLERY_RENDERS: GalleryRenderItem[] = [
   {

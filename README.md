@@ -1,22 +1,22 @@
-# CEO — Office Perfume for Men | Interactive 3D Scroll-Driven Storefront
+# CEO — Office Perfume for Men | Interactive 3D Storefront
 
-An editorial luxury 3D scroll-driven commerce experience built for **CEO — Office Perfume for Men** by **Al Jayyid Galleria** (Karachi, Pakistan), preserving the interaction architecture, section choreography, turntable mechanics, and deterministic reverse scroll scrubbing of the Butterly 3D showcase specification.
+An editorial luxury 3D commerce experience built for **CEO — Office Perfume for Men** by **Al Jayyid Galleria** (Karachi, Pakistan), featuring photorealistic dual-edition 3D flacons (`50ML` & `100ML`), 4K studio stills, 3 rebuilt MP4/WebM reels, unrestricted native page scrolling, and automatic natural-speed viewport playback.
 
-> **Interactive Storefront Demo Notice:** All cart, subtotal, and checkout simulation steps run strictly locally in browser storage with no live payment capture or backend fulfillment. Verified brand identity, notes, variants, and pricing were captured from `https://aljayyidgalleria.com/pages/ceo-deal` and `https://aljayyidgalleria.com/pages/ceobestdeal-v2` on `2026-12-03` (see [`ASSET_SOURCES.md`](./ASSET_SOURCES.md)).
+> **Interactive Storefront Demo Notice:** All cart, subtotal, and checkout simulation steps run strictly locally in browser storage with no live payment capture or backend fulfillment. Verified brand identity, notes, variants, and pricing were captured from `https://aljayyidgalleria.com/products/c-e-o-ofm`, `https://aljayyidgalleria.com/pages/ceo-deal`, and `https://aljayyidgalleria.com/pages/ceobestdeal-v2` (see [`ASSET_SOURCES.md`](./ASSET_SOURCES.md)).
 
 ---
 
-## Butterly Element → CEO Perfume Replacement Mapping
+## Architecture & Product Reconstruction Mapping
 
-| Butterly Specification Element | CEO Perfume Implementation |
+| Component | CEO Perfume Implementation |
 |---|---|
-| Fixed full-screen transparent Three.js canvas | Fixed full-viewport `BottleCanvas` (`alpha: true`) over 4 story sections with adaptive DPR & WebGL fallback |
-| Single shared spinning cookie tin | Single continuous multi-mesh `public/models/ceo-bottle.glb` (`BottleGlass`, `Liquid`, `Atomizer`, `Cap`, `Label`, `Neck`, `InnerSeal`, `LabelPrint`) |
-| Section 1 (Hero centered tin + drag hint + selector) | Centered heavy-base crystal flacon, intro rise & brief cap flourish, editorial serif `Presence, Bottled.`, `Explore Fragrance` / `Shop CEO` anchors, 50ML/100ML switcher, drag & `←`/`→` hints |
-| Section 2 (Copy left, tin large right + curved marquee) | Copy left with 3 verified fragrance pyramid tiers (Top: Bergamot/Lemon/Lavender, Heart: Sage/Violet/Nutmeg, Base: Musk/Amber/Woods) + animated `CurvedFragranceRibbon` |
-| Section 3 (Tin left, copy right + lid open + wave strip) | Bottle glides left (`x < 0`), deterministic scroll-linked vertical cap lift & tilt reveal (`evaluateScrollCapOpen`), `Explore Cap` manual override, subtle mist plume pulse, & `SweepingSatinWave` |
-| Section 4 (Tilted tin right, commerce module left) | Sculptural tilted bottle right exposing 36-flute radial glass punt; commerce panel left with 50ML (Rs. 2,999) / 100ML (Rs. 5,499) variants, qty stepper 1–9, demo bag drawer, & 4K PBR gallery |
-| Smooth scroll & reduced motion | `Lenis` smooth scroll + `prefers-reduced-motion` immediate snap mode & transparent 4K studio fallback |
+| Fixed full-screen transparent Three.js canvas | Fixed full-viewport `BottleCanvas` (`alpha: true`, calibrated `ACESFilmic` studio lighting) with adaptive DPR & WebGL fallback |
+| Dual-edition physical GLB silhouettes | Distinct `public/models/ceo-bottle-100ml.glb` (full stepped shoulder collar, smooth base, Signature by Afnan) & `ceo-bottle-50ml.glb` (exposed shoulder, slim cap, 36-flute sunburst base, Office for Men) |
+| Section 1 (Hero centered flacon + edition switcher) | Centered seated crystal flacon with visible curved dip tube, gold serif `C.E.O` foil label, `Explore Fragrance` / `Shop CEO` anchors, 50ML/100ML switcher, drag & `←`/`→` 360° controls |
+| Section 2 (Copy left, bottle large right + curved marquee) | Copy left with 3 verified fragrance pyramid tiers (Top: Bergamot/Lemon/Lavender, Heart: Sage/Violet/Nutmeg, Base: Musk/Amber/Woods) + `CurvedFragranceRibbon` |
+| Section 3 (Bottle left, copy right + natural-speed cap reveal) | Bottle glides left (`x < 0`); `IntersectionObserver` triggers natural-speed 1.15s vertical cap lift & nozzle reveal holding final open pose while in view (resets on leave), paired with `AutoPlayCinematicVideo` craft reel & manual `Explore Cap` toggle |
+| Section 4 (Tilted bottle right, commerce + reels + gallery left) | Sculptural tilted bottle right; left commerce module with 50ML (Rs. 2,999) / 100ML (Rs. 5,499) variants, qty stepper 1–9, demo bag drawer, auto-playing `hero` & `editions` reels, & 4K PBR gallery |
+| Unrestricted scroll & playback | Unrestricted native browser scroll (zero wheel hijacking or pinning); `AutoPlayCinematicVideo` (`IntersectionObserver`) starts at `0`, plays `1×`, holds final frame, and resets cleanly on viewport exit |
 
 ---
 
@@ -39,9 +39,10 @@ npm run build
 npm run preview
 ```
 
-## Architecture
+## Module Layout
 
-- `src/three/studioMaterials.ts` — High-contrast HDR canvas softbox studio environment (`PMREMGenerator`), Fresnel optical crystal glass shader, golden liquid depth shader, and dynamic 4K label texture switching.
-- `src/three/poseChoreography.ts` — Responsive desktop/tablet/mobile section pose keyframes, smoothstep scroll easing, and deterministic cap lift/tilt kinematics without atomizer clipping.
-- `src/components/BottleCanvas.tsx` — WebGL2 lifecycle, raycast bottle pointer drag, keyboard arrow nudges, subtle mist plume, and WebGL-unavailable transparent 4K fallback.
-- `src/components/StorySections.tsx` & `src/components/CartDrawer.tsx` — Four full-viewport sections, 4K lightbox gallery, and localStorage-persisted demo shopping bag.
+- `src/three/studioMaterials.ts` — Feathered studio softbox environment (`PMREMGenerator`), Fresnel optical crystal glass shader, Beer-Lambert translucent golden liquid shader (`InnerSeal` dip tube visible inside), and edition material calibration.
+- `src/three/poseChoreography.ts` — Responsive desktop/tablet/mobile section pose keyframes, smoothstep easing, and vertical-first cap lift kinematics without atomizer clipping.
+- `src/components/BottleCanvas.tsx` — WebGL2 lifecycle, cached dual-edition (`50ml`/`100ml`) GLB loader, raycast pointer drag, keyboard arrow nudges, subtle mist plume, and WebGL-unavailable transparent 4K fallback.
+- `src/components/AutoPlayCinematicVideo.tsx` — `IntersectionObserver` video controller with responsive desktop `1080p` / mobile `720p` streams, natural `1.0×` playback holding final frame on completion, reset on exit, and reduced-motion poster mode.
+- `src/components/StorySections.tsx` & `src/components/CartDrawer.tsx` — Four full-viewport sections, cinematic reels, 4K lightbox gallery, and localStorage-persisted demo shopping bag.
