@@ -70,6 +70,7 @@ export function BottleCanvas({
 }: BottleCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [webglFailed, setWebglFailed] = useState(() => !isWebGLSupported());
+  const [modelReady, setModelReady] = useState(false);
 
   const activeSectionRef = useRef(activeSection);
   activeSectionRef.current = activeSection;
@@ -287,6 +288,9 @@ export function BottleCanvas({
             if (!firstReadyNotified) {
               firstReadyNotified = true;
               modelLoadedAt = performance.now();
+              requestAnimationFrame(() => {
+                if (!disposed) setModelReady(true);
+              });
               onModelReadyRef.current?.();
               // Preload alternate edition quietly so 50ML / 100ML switch is instant
               const alt: VariantId = vid === '100ml' ? '50ml' : '100ml';
@@ -441,15 +445,15 @@ export function BottleCanvas({
       const targetVariantScale = PERFUME_VARIANTS[selectedVariantRef.current].bottleScale;
       currentVariantScale = lerp(currentVariantScale, targetVariantScale, dampRate);
 
-      // Gentle initial entrance rise (cap stays cleanly seated like official product photo)
+      // Smooth initial handoff (minimal vertical lift so poster -> WebGL swap never jumps)
       let introLiftY = 0;
       let introSpin = 0;
       if (modelLoadedAt > 0 && !reduced) {
         const elapsed = (now - modelLoadedAt) / 1000;
-        const riseT = clamp01(elapsed / 1.15);
+        const riseT = clamp01(elapsed / 0.8);
         const easeOut = 1 - Math.pow(1 - riseT, 3);
-        introLiftY = (1 - easeOut) * -0.38;
-        introSpin = (1 - easeOut) * -0.52;
+        introLiftY = (1 - easeOut) * -0.04;
+        introSpin = (1 - easeOut) * -0.18;
       }
 
       if (!isDragging && !reduced) {
@@ -603,10 +607,24 @@ export function BottleCanvas({
   }
 
   return (
-    <div
-      ref={containerRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
-    />
+    <>
+      {!modelReady && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-10 flex items-center justify-center overflow-hidden"
+        >
+          <img
+            src="/assets/renders/ceo-hero-front-4k.webp"
+            alt=""
+            className="h-[38vh] w-auto max-w-[90vw] object-contain opacity-95 drop-shadow-[0_32px_60px_rgba(0,0,0,0.75)] md:h-[68vh]"
+          />
+        </div>
+      )}
+      <div
+        ref={containerRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
+      />
+    </>
   );
 }
